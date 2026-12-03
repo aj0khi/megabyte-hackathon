@@ -1,0 +1,6 @@
+semi: false
+
+overrides:
+  - files: "*.its"
+    options:
+      parser: typescript
