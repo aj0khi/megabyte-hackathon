@@ -46,7 +46,7 @@
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
-    "node": ">= 26"
+    "node": ">= 22"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,vue,ijs,its}": [
