@@ -124,11 +124,13 @@ export function renderApp(app, api) {
                 >Party mode needs its game server, and it isn't
                 reachable.</strong
               >
-              It runs live code, so it's hosted at our demo table rather than on
-              this site. Come play in person, or try the
+              Try again in a minute, or play the
               <a href="/">daily edge_case</a> meanwhile. Still retrying…
             </div>`
-          : html`<div class="banner">Connecting to server…</div>`
+          : html`<div class="banner">
+              Connecting to the game server… if it was asleep, this takes up to
+              a minute.
+            </div>`
     }
     ${
       app.roomCode && match.phase

@@ -36,6 +36,15 @@ export const template = {
         >
       </header>
       ${screen(entity, notify)}
+      <footer class="colophon">
+        <span>made at the megabyte hackathon</span>
+        <span
+          >built with
+          <a href="https://inglorious.dev" target="_blank" rel="noopener"
+            >inglorious forge</a
+          ></span
+        >
+      </footer>
     </main>`
   },
 }

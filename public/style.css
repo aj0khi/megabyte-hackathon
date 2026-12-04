@@ -452,11 +452,21 @@ code {
   color: var(--muted);
   font-size: 0.9375rem;
 }
+/* The underline draws in from the left on hover instead of sitting there all the time */
 .party-link a {
   color: var(--accent);
   font-family: var(--mono);
   font-weight: 700;
   margin: 0 0.25rem;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px
+    no-repeat;
+  transition: background-size 220ms var(--ease-out);
+}
+
+.party-link a:hover,
+.party-link a:focus-visible {
+  background-size: 100% 1px;
 }
 .party-link span {
   display: block;
@@ -662,4 +672,41 @@ h2.count-up::before {
   50% {
     transform: translateY(-10px);
   }
+}
+
+/* ---------- Finish ---------- */
+html {
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 3px solid var(--bg);
+  border-radius: 10px;
+}
+
+.colophon {
+  margin-top: clamp(4rem, 12vh, 7rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font: 400 0.75rem/1.5 var(--mono);
+  color: #6b675d;
+}
+
+.colophon a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.colophon a:hover {
+  color: var(--text);
 }

@@ -3,7 +3,8 @@
 const RECONNECT_MS = 1000
 const MAX_RECONNECT_MS = 10_000
 // After this many failed tries without ever connecting, tell the player why.
-const ATTEMPTS_BEFORE_GIVING_UP = 3
+// A sleeping free-tier server takes up to a minute to wake, so be patient first.
+const ATTEMPTS_BEFORE_GIVING_UP = 8
 
 let ws = null
 let failedAttempts = 0
@@ -12,11 +13,20 @@ let lastJoin = null
 
 export function connect(appStore) {
   store = appStore
+  wakeServer()
   open()
 }
 
+// A plain HTTP request wakes a sleeping Render instance sooner than socket retries do.
+function wakeServer() {
+  const configured = import.meta.env?.VITE_PARTY_WS_URL
+  if (!configured) return
+  const httpUrl = configured.replace(/^ws/, "http").replace(/\/ws$/, "/")
+  fetch(httpUrl, { mode: "no-cors" }).catch(() => {})
+}
+
 // A static host (like the Hostinger deploy) has no game server, so the WebSocket can
-// point elsewhere: VITE_PARTY_WS_URL, e.g. a tunnel to the laptop running `pnpm start`.
+// point elsewhere: VITE_PARTY_WS_URL, e.g. wss://<app>.onrender.com/ws.
 function serverUrl() {
   const configured = import.meta.env?.VITE_PARTY_WS_URL
   if (configured) return configured
