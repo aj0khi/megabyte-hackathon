@@ -3,9 +3,7 @@ import { html } from "@inglorious/web"
 import { ref } from "@inglorious/web/directives/ref"
 
 import { PROMPTS_PER_DAY } from "@/edge/daily"
-
-// UTC day number of the first edition, so players see "#1" rather than a raw day count
-const LAUNCH_DAY = 20_791
+import { DEPTH_LAYERS, depthFraction, layerFor } from "@/edge/depth"
 
 import {
   promptOf,
@@ -15,6 +13,8 @@ import {
   totalPoints,
 } from "./helpers"
 
+// UTC day number of the first edition, so players see "#1" rather than a raw day count
+const LAUNCH_DAY = 20_791
 const PERCENT = 100
 // Rarity tiers for the share grid and the reveal headline.
 const LEGENDARY = 90
@@ -69,9 +69,12 @@ function intro(entity: QuizEntity, notify: Notify) {
           </p>`
         : ""
     }
-    <button class="cta" @click=${() => notify("start")}>
-      Start today's run
-    </button>
+    <div class="start">
+      <button class="cta" @click=${() => notify("start")}>
+        Start today's run
+      </button>
+      ${playersLine(entity.playersToday)}
+    </div>
   </section>`
 }
 
@@ -97,7 +100,7 @@ function question(entity: QuizEntity, notify: Notify) {
     >
       <span class="prompt-sign" aria-hidden="true">&gt;</span>
       <input
-        ${ref((element) => (element as HTMLInputElement | undefined)?.focus())}
+        ${ref(focusOnAttach)}
         aria-label=${prompt.text}
         autocomplete="off"
         autocapitalize="off"
@@ -119,23 +122,26 @@ function reveal(entity: QuizEntity, notify: Notify) {
   const result = entity.results.at(-1)!
   const isLast = entity.index + 1 >= PROMPTS_PER_DAY
 
-  return html`<section class="screen reveal">
-    <p class="eyebrow">${promptOf(entity).text}</p>
-    <h2 class="points">+${result.points}</h2>
-    <p class="verdict">${verdict(result)}</p>
-    <ol class="chart" aria-label="Most common answers">
-      ${withYours(result).map(
-        ({ answer, share }) =>
-          html`<li class=${answer === result.answer ? "is-yours" : ""}>
-            <span class="label">${answer}</span>
-            <span class="bar" style="--share: ${share}"></span>
-            <span class="pct">${Math.round(share * PERCENT)}%</span>
-          </li>`,
-      )}
-    </ol>
-    <button class="cta" @click=${() => notify("next")}>
-      ${isLast ? "See your score" : "Next prompt"}
-    </button>
+  return html`<section class="screen reveal with-depth">
+    ${depthGauge(result.answer ? result.points : 0)}
+    <div class="reveal-body">
+      <p class="eyebrow">${promptOf(entity).text}</p>
+      <h2 class="points">+${result.points}</h2>
+      <p class="verdict">${verdict(result)}</p>
+      <ol class="chart" aria-label="Most common answers">
+        ${withYours(result).map(
+          ({ answer, share }) =>
+            html`<li class=${answer === result.answer ? "is-yours" : ""}>
+              <span class="label">${answer}</span>
+              <span class="bar" style="--share: ${share}"></span>
+              <span class="pct">${Math.round(share * PERCENT)}%</span>
+            </li>`,
+        )}
+      </ol>
+      <button class="cta" @click=${() => notify("next")}>
+        ${isLast ? "See your score" : "Next prompt"}
+      </button>
+    </div>
   </section>`
 }
 
@@ -146,34 +152,75 @@ function done(entity: QuizEntity) {
     .map(tile)
     .join("")}\n${location.origin}`
 
-  return html`<section class="screen done">
-    <p class="eyebrow">today's run</p>
-    <h2 class="points">${total}<span class="unit"> pts</span></h2>
-    <p class="verdict">
-      ${
-        rarest?.answer
-          ? html`Your edgiest answer: <code>${rarest.answer}</code>, given by
-              ${percent(rarest.share)} of players.`
-          : "No valid answers today. Tomorrow's prompts are waiting."
-      }
-    </p>
-    <pre class="grid">${entity.results.map(tile).join("")}</pre>
-    <button
-      class="cta"
-      @click=${(event: Event) => {
-        const button = event.currentTarget as HTMLButtonElement
-        void navigator.clipboard?.writeText(shareText).then(() => {
-          button.textContent = "Copied!"
-        })
-      }}
-    >
-      Copy result
-    </button>
-    <p class="note">
-      Streak: ${entity.streak} day${entity.streak === 1 ? "" : "s"}. New prompts
-      at midnight UTC.
-    </p>
+  const averageDepth = Math.round(total / PROMPTS_PER_DAY)
+
+  return html`<section class="screen done with-depth">
+    ${depthGauge(averageDepth)}
+    <div class="reveal-body">
+      <p class="eyebrow">
+        today's run · reached ${layerFor(averageDepth).name}
+      </p>
+      <h2 class="points">${total}<span class="unit"> pts</span></h2>
+      <p class="verdict">
+        ${
+          rarest?.answer
+            ? html`Your edgiest answer: <code>${rarest.answer}</code>, given by
+                ${percent(rarest.share)} of players.`
+            : "No valid answers today. Tomorrow's prompts are waiting."
+        }
+      </p>
+      <pre class="grid">${entity.results.map(tile).join("")}</pre>
+      <button
+        class="cta"
+        @click=${(event: Event) => {
+          const button = event.currentTarget as HTMLButtonElement
+          void navigator.clipboard?.writeText(shareText).then(() => {
+            button.textContent = "Copied!"
+          })
+        }}
+      >
+        Copy result
+      </button>
+      <p class="note">
+        Streak: ${entity.streak} day${entity.streak === 1 ? "" : "s"}. New
+        prompts at midnight UTC.
+      </p>
+      ${playersLine(entity.playersToday)}
+    </div>
   </section>`
+}
+
+// A cross-section of the machine: the marker sinks as deep as the answer was rare.
+function depthGauge(points: number) {
+  const reached = layerFor(points)
+  const reachedIndex = DEPTH_LAYERS.indexOf(reached)
+
+  return html`<figure
+    class="depth"
+    style="--depth: ${depthFraction(points)}"
+    aria-label="Your answer reached the ${reached.name} layer"
+  >
+    <ol class="layers">
+      ${DEPTH_LAYERS.map(
+        ({ name }, index) =>
+          html`<li
+            class=${index <= reachedIndex ? "is-reached" : ""}
+            style="--i: ${index}"
+          >
+            ${name}
+          </li>`,
+      )}
+    </ol>
+    <div class="probe" aria-hidden="true"><span class="probe-head"></span></div>
+  </figure>`
+}
+
+function playersLine(players: number | null) {
+  if (!players) return ""
+  return html`<p class="players">
+    <span class="players-count">${players}</span>
+    ${players === 1 ? "player has" : "players have"} dug in today
+  </p>`
 }
 
 function verdict(result: Result) {
@@ -201,6 +248,16 @@ function withYours(result: Result) {
   return result.answer && !isListed
     ? [...result.top, { answer: result.answer, share: result.share }]
     : result.top
+}
+
+// lit hands the element over before it is in the page, where focus() does nothing:
+// wait one frame, and leave focus alone if the player already moved it.
+function focusOnAttach(element?: Element) {
+  if (!(element instanceof HTMLInputElement)) return
+  if (document.activeElement === element) return
+  requestAnimationFrame(() => {
+    if (document.activeElement === document.body) element.focus()
+  })
 }
 
 function percent(share: number) {

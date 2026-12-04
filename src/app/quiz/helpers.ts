@@ -25,6 +25,8 @@ export interface QuizEntity {
   results: Result[]
   streak: number
   playedToday: number | null
+  // null until Supabase answers (or when offline)
+  playersToday: number | null
 }
 
 export function promptOf(entity: QuizEntity) {

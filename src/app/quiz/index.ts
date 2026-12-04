@@ -9,7 +9,11 @@ import {
   mergeCounts,
   rarityPoints,
 } from "@/edge/scoring"
-import { fetchAnswerCounts, submitAnswer } from "@/online/answers"
+import {
+  fetchAnswerCounts,
+  fetchPlayersToday,
+  submitAnswer,
+} from "@/online/answers"
 
 import {
   promptOf,
@@ -46,6 +50,7 @@ export function createQuiz(): QuizEntity {
     results: [],
     streak: streak(history, day),
     playedToday: history[day] ?? null,
+    playersToday: null,
   }
 }
 
@@ -57,6 +62,15 @@ export const Quiz = {
     entity.index = 0
     entity.results = []
     startQuestion(entity)
+  },
+
+  async playersRefresh(entity: QuizEntity, _: unknown, api: Api) {
+    const players = await fetchPlayersToday(entity.day)
+    if (players !== null) api.notify("#quiz:playersLoad", players)
+  },
+
+  playersLoad(entity: QuizEntity, players: number) {
+    entity.playersToday = players
   },
 
   typedChange(entity: QuizEntity, typed: string) {
@@ -112,7 +126,7 @@ export const Quiz = {
     entity.screen = "reveal"
   },
 
-  next(entity: QuizEntity) {
+  next(entity: QuizEntity, _: unknown, api: Api) {
     entity.index++
     if (entity.index < PROMPTS_PER_DAY) {
       entity.screen = "question"
@@ -125,6 +139,7 @@ export const Quiz = {
     entity.playedToday = total
     entity.streak = streak(loadHistory(), entity.day)
     entity.screen = "done"
+    api.notify("#quiz:playersRefresh")
   },
 }
 

@@ -1,8 +1,8 @@
-# Megabyte
+# edge_case
 
-A game made with the [Inglorious Engine](https://inglorious-engine.vercel.app/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
+A daily game for programmers: five prompts, twenty seconds each, and the rarer your answer, the more points you score. Name a programming language and everyone says Python; say Zig and you dig down to the silicon.
 
-It starts as a small, complete game: collect coins before the time runs out. Every coin is worth as many points as your level, and every 5 points takes you up a level. Move with the arrow keys, WASD, a gamepad or a finger; press Space, the gamepad's A button or tap to play again.
+Built with [Inglorious Forge](https://inglorious.dev) (`@inglorious/store` + `@inglorious/web`) and [Supabase](https://supabase.com) for shared answer counts.
 
 ## Getting started
 
@@ -11,42 +11,19 @@ pnpm install
 pnpm dev
 ```
 
-| Command           | What it does                                  |
-| ----------------- | --------------------------------------------- |
-| `pnpm dev`        | Runs the game, reloading on every save        |
-| `pnpm test`       | Runs the tests in `test/` once                |
-| `pnpm test:watch` | Runs the tests again on every save            |
-| `pnpm build`      | Builds the game into `dist/`, ready to deploy |
-| `pnpm preview`    | Serves the build                              |
-| `pnpm lint`       | Checks the code                               |
-| `pnpm format`     | Formats the code                              |
+| Command        | What it does                         |
+| -------------- | ------------------------------------ |
+| `pnpm dev`     | Runs the app, reloading on save      |
+| `pnpm test`    | Runs the tests in `test/`            |
+| `pnpm build`   | Builds into `dist/`, ready to deploy |
+| `pnpm preview` | Serves the build                     |
 
-With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.com/reduxjs/redux-devtools) show every event and entity.
+## Supabase
+
+Run `supabase/answers.sql`, then `supabase/players.sql`, in the Supabase SQL editor. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_API_KEY` (the **publishable** key, never the secret one) in `.env.local` for local development, and in the host's environment variables for production. Without them the game runs offline and scores from built-in popularity estimates.
 
 ## How it works
 
-- `src/game.its` puts the game together: `types` say how each kind of thing behaves, `entities` are the things in the game.
-- Each type has its own file in `src/types/`, and its TypeScript types (the entity's fields and the handlers' signatures) in `types/`, imported from `#types`. The numbers they share are in `src/constants.ts`.
-- A type is a set of event handlers. `update` runs every frame with the seconds since the last one; any other name answers an event sent with `api.notify(name, payload)`, like `coinCollect`.
-- Types compose: the player is its own handlers plus `modernControls()` (moves with the input) and `clamped()` (stays on screen).
-- `createControlEntities` maps keys, gamepad buttons and taps to the event names the types listen for.
-- `test/game.test.js` drives the game frame by frame with `createGame`: press keys, advance time, check entities.
-
-Ideas to make it yours: add an enemy that chases the player, a power-up that slows time, achievements for streaks, a leaderboard.
-
-## Learn more
-
-- [Engine documentation](https://inglorious-engine.vercel.app/)
-- [Example games](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/examples/games)
-
-## IngloriousScript
-
-`.its` files are TypeScript with vector math: `entity.position += entity.velocity * dt` adds and scales vectors made with `v(x, y, z)`, which needs no import. TypeScript doesn't know these operators, so a line that uses them starts with `// @ts-expect-error`. Babel strips the types without checking them, so `pnpm build` runs even with type errors. See [@inglorious/babel-plugin-inglorious-script](https://www.npmjs.com/package/@inglorious/babel-plugin-inglorious-script).
-
-## Install and play offline
-
-The game is a Progressive Web App: once deployed over HTTPS, browsers offer to install it, and it then opens fullscreen and plays without a connection. `pnpm build` makes the icons from `public/logo.png` and the service worker; `pnpm preview` serves the build to try it locally. A new deploy reaches players on their next visit. The name and colors are in `VitePWA` in `vite.config.js`.
-
-## Git hooks
-
-`pnpm install` sets up Git hooks with Husky. Before every commit, the staged files are formatted with Prettier and linted with ESLint, and the commit stops while a warning is left. Before every push, `pnpm test` must pass. Run `git init` before `pnpm install`, or `pnpm prepare` after it, so the hooks are installed.
+- `src/edge/`: prompts and their valid answers, matching, rarity scoring, the daily prompt set and the depth layers.
+- `src/online/`: answer counts and players today from Supabase, and submitting answers.
+- `src/app/quiz/`: the screens, as one Inglorious Web type.

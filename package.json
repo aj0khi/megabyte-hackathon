@@ -2,11 +2,8 @@
   "name": "megabyte-hackathon",
   "version": "0.1.0",
   "type": "module",
-  "imports": {
-    "#types": "./types/index.d.ts"
-  },
   "private": true,
-  "description": "A new game created with @inglorious/create-game",
+  "description": "edge_case: a daily game for programmers where the rarest answer wins.",
   "author": "",
   "license": "MIT",
   "scripts": {
@@ -20,16 +17,11 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@inglorious/engine": "^24.12.0",
-    "@inglorious/renderer-2d": "^22.3.0",
     "@inglorious/store": "^12.9.6",
-    "@inglorious/utils": "^5.10.0",
     "@inglorious/web": "^6.33.0",
     "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {
-    "@babel/preset-typescript": "^7.27.1",
-    "@inglorious/babel-preset-inglorious-script": "^1.0.10",
     "@inglorious/eslint-config": "^1.2.2",
     "@typescript-eslint/eslint-plugin": "^8.73.0",
     "@typescript-eslint/parser": "^8.73.0",
@@ -41,7 +33,6 @@
     "prettier": "^3.10.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.8",
-    "vite-plugin-babel": "^1.7.3",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.1",
     "workbox-window": "^7.4.1"

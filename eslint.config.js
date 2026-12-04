@@ -11,13 +11,4 @@ export default [
       "@typescript-eslint/no-magic-numbers": "off",
     },
   },
-  {
-    files: ["**/*.its"],
-    rules: {
-      "@typescript-eslint/triple-slash-reference": [
-        "error",
-        { path: "always" },
-      ],
-    },
-  },
 ]
