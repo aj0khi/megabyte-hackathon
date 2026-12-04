@@ -799,7 +799,7 @@ html {
   width: 100%;
   height: auto;
   border-radius: 2px;
-  opacity: 0.85;
+  opacity: 0.5;
   mask-image: linear-gradient(
     90deg,
     transparent,
@@ -823,7 +823,7 @@ html {
   }
   45%,
   60% {
-    transform: translateY(calc(var(--strata-depth, 4.5rem)));
+    transform: translateY(calc(var(--strata-depth, 1.75rem)));
   }
   92%,
   100% {

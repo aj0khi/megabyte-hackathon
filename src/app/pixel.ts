@@ -223,8 +223,8 @@ export function strataSprite(width: number, bandHeight: number): Sprite {
     for (let y = 0; y < bandHeight; y++) {
       let row = ""
       for (let x = 0; x < width; x++) {
-        const speckle = random() < 0.12 + band * 0.03
-        row += speckle ? (band % 2 ? "m" : "a") : random() < 0.08 ? "D" : key
+        const speckle = random() < 0.06
+        row += speckle ? (band % 2 ? "m" : "a") : key
       }
       rows.push(row)
     }

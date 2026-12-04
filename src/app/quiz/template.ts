@@ -28,8 +28,8 @@ import {
 // UTC day number of the first edition, so players see "#1" rather than a raw day count
 const LAUNCH_DAY = 20_791
 const PERCENT = 100
-const STRATA_WIDTH = 48
-const STRATA_BAND_HEIGHT = 2
+const STRATA_WIDTH = 64
+const STRATA_BAND_HEIGHT = 1
 // Built once: the pattern is fixed, so there's no reason to redo it every render.
 const STRATA = strataSprite(STRATA_WIDTH, STRATA_BAND_HEIGHT)
 
