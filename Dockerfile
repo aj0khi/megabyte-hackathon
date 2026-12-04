@@ -18,7 +18,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm build && chown -R node:node /app
+# Built as root and left root-owned: the `node` user that runs player code can read
+# the app but can't modify the server. Runs only get a scratch dir under /tmp.
+RUN pnpm build
 
 USER node
 ENV NODE_ENV=production
