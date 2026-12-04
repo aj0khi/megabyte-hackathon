@@ -4,6 +4,8 @@ import babel from "vite-plugin-babel"
 import { VitePWA } from "vite-plugin-pwa"
 import { defineConfig } from "vitest/config"
 
+import { SERVER_PORT } from "./shared/constants.js"
+
 export default defineConfig({
   plugins: [
     babel({
@@ -26,6 +28,9 @@ export default defineConfig({
     VitePWA({
       injectRegister: false,
       registerType: "autoUpdate",
+      // Party mode is its own page; invite links (party.html?room=ABCD) must
+      // not fall back to the solo game's index.html.
+      workbox: { navigateFallbackDenylist: [/^\/party/] },
       pwaAssets: {
         image: "public/logo.png",
         preset: "minimal-2023",
@@ -42,6 +47,22 @@ export default defineConfig({
       },
     }),
   ],
+
+  // Two pages: the solo daily game (index.html) and party mode (party.html).
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        party: fileURLToPath(new URL("./party.html", import.meta.url)),
+      },
+    },
+  },
+
+  // Party mode talks to the game server (server/index.js) over /ws.
+  server: {
+    host: true, // reachable from phones/laptops on the same network
+    proxy: { "/ws": { target: `ws://localhost:${SERVER_PORT}`, ws: true } },
+  },
 
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

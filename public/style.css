@@ -329,3 +329,20 @@ code {
     transition: none !important;
   }
 }
+
+.party-link {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.party-link a {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 700;
+  margin: 0 0.25rem;
+}
+.party-link span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+}

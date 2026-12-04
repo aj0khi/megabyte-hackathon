@@ -72,6 +72,11 @@ function intro(entity: QuizEntity, notify: Notify) {
     <button class="cta" @click=${() => notify("start")}>
       Start today's run
     </button>
+    <p class="party-link">
+      Got friends around?
+      <a href="/party.html">Party mode: HotPotato.code →</a>
+      <span>pass-the-code coding game for 2–6 players</span>
+    </p>
   </section>`
 }
 
