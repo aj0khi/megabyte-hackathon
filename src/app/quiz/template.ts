@@ -2,10 +2,20 @@ import type { Api } from "@inglorious/store"
 import { html } from "@inglorious/web"
 import { ref } from "@inglorious/web/directives/ref"
 
-import { BIT, LAYER_ICONS, pixelSprite } from "@/app/pixel"
+import {
+  BIT,
+  FINDS,
+  FLAME,
+  LAYER_ICONS,
+  pixelSprite,
+  SPEAKER_OFF,
+  SPEAKER_ON,
+  strataSprite,
+} from "@/app/pixel"
 import { correctAnswer, matchAnswer } from "@/edge/answers"
 import { PROMPTS_PER_DAY } from "@/edge/daily"
 import { DEPTH_LAYERS, depthFraction, layerFor } from "@/edge/depth"
+import { type Tier, tierFor } from "@/edge/tiers"
 
 import {
   promptOf,
@@ -18,10 +28,32 @@ import {
 // UTC day number of the first edition, so players see "#1" rather than a raw day count
 const LAUNCH_DAY = 20_791
 const PERCENT = 100
-// Rarity tiers for the share grid and the reveal headline.
-const LEGENDARY = 90
-const RARE = 60
-const UNCOMMON = 30
+const STRATA_WIDTH = 48
+const STRATA_BAND_HEIGHT = 2
+// Built once: the pattern is fixed, so there's no reason to redo it every render.
+const STRATA = strataSprite(STRATA_WIDTH, STRATA_BAND_HEIGHT)
+
+const TIER_LABELS: Record<Tier, string> = {
+  none: "",
+  common: "Everyone thought of that one.",
+  uncommon: "Uncommon.",
+  rare: "Rare find.",
+  legendary: "Legendary edge case.",
+}
+const TIER_FINDS: Record<Tier, string> = {
+  none: "a pebble",
+  common: "dirt",
+  uncommon: "copper",
+  rare: "gold",
+  legendary: "a diamond",
+}
+const TIER_TILES: Record<Tier, string> = {
+  none: "⬛",
+  common: "🟥",
+  uncommon: "🟨",
+  rare: "🟩",
+  legendary: "🟪",
+}
 
 export const template = {
   render(entity: QuizEntity, api: Api) {
@@ -31,9 +63,20 @@ export const template = {
     return html`<main class="app">
       <header class="masthead">
         <span class="logo">edge<span class="accent">_</span>case</span>
-        <span class="meta"
-          >#${entity.day - LAUNCH_DAY + 1} · streak ${entity.streak}</span
-        >
+        <span class="meta">
+          #${entity.day - LAUNCH_DAY + 1}
+          <span class="streak ${entity.streak ? "is-lit" : ""}"
+            >${pixelSprite(FLAME, "flame")}${entity.streak}</span
+          >
+          <button
+            class="mute"
+            aria-pressed=${entity.isMuted ? "true" : "false"}
+            aria-label=${entity.isMuted ? "Turn sound on" : "Turn sound off"}
+            @click=${() => notify("muteToggle")}
+          >
+            ${pixelSprite(entity.isMuted ? SPEAKER_OFF : SPEAKER_ON)}
+          </button>
+        </span>
       </header>
       ${screen(entity, notify)}
       <footer class="colophon">
@@ -69,6 +112,9 @@ function intro(entity: QuizEntity, notify: Notify) {
     <div class="hero">
       ${pixelSprite(BIT, "mascot")}
       <p class="eyebrow">a daily game for programmers</p>
+    </div>
+    <div class="strata" aria-hidden="true">
+      ${pixelSprite(STRATA, "strata-ground")} ${pixelSprite(BIT, "strata-bit")}
     </div>
     <h1>
       <span class="line">Everyone says <code>404</code>.</span>
@@ -165,16 +211,25 @@ function reveal(entity: QuizEntity, notify: Notify) {
 
   return html`<section class="screen reveal with-depth">
     ${depthGauge(result.answer ? result.points : 0)}
-    <div class="reveal-body">
+    <div class="reveal-body tier-${tierOf(result)}">
       <p class="eyebrow">${promptOf(entity).text}</p>
-      <h2 class="points count-up" style="--to: ${result.points}">
-        <span class="visually-hidden">+${result.points}</span>
-      </h2>
+      <div class="dig">
+        <h2 class="points count-up" style="--to: ${result.points}">
+          <span class="visually-hidden">+${result.points}</span>
+        </h2>
+        <figure class="find">
+          ${pixelSprite(FINDS[tierOf(result)], "find-sprite")}
+          <figcaption>found ${TIER_FINDS[tierOf(result)]}</figcaption>
+        </figure>
+      </div>
       <p class="verdict">${verdict(result)}</p>
       <ol class="chart" aria-label="Most common answers">
         ${withYours(result).map(
-          ({ answer, share }) =>
-            html`<li class=${answer === result.answer ? "is-yours" : ""}>
+          ({ answer, share }, index) =>
+            html`<li
+              class=${answer === result.answer ? "is-yours" : ""}
+              style="--i: ${index}"
+            >
               <span class="label">${answer}</span>
               <span class="bar" style="--share: ${share}"></span>
               <span class="pct">${Math.round(share * PERCENT)}%</span>
@@ -225,6 +280,14 @@ function done(entity: QuizEntity) {
         )}
         ${pixelSprite(BIT, "mascot is-cheering")}
       </p>
+      <ul class="inventory" aria-label="What you dug up">
+        ${entity.results.map(
+          (result, index) =>
+            html`<li style="--i: ${index}" title=${TIER_FINDS[tierOf(result)]}>
+              ${pixelSprite(FINDS[tierOf(result)], "find-sprite")}
+            </li>`,
+        )}
+      </ul>
       <button
         class="cta"
         @click=${(event: Event) => {
@@ -287,14 +350,7 @@ function verdict(result: Result) {
       : "Time's up. 0 points."
   }
 
-  const label =
-    result.points >= LEGENDARY
-      ? "Legendary edge case."
-      : result.points >= RARE
-        ? "Rare find."
-        : result.points >= UNCOMMON
-          ? "Uncommon."
-          : "Everyone thought of that one."
+  const label = TIER_LABELS[tierOf(result)]
   const corrected = result.wasCorrected
     ? html`<span class="corrected"
         >(autocorrected from <s>${result.typed}</s>)</span
@@ -327,10 +383,10 @@ function percent(share: number) {
   return value < 1 ? "<1%" : `${Math.round(value)}%`
 }
 
-function tile({ points, answer }: Result) {
-  if (!answer) return "⬛"
-  if (points >= LEGENDARY) return "🟪"
-  if (points >= RARE) return "🟩"
-  if (points >= UNCOMMON) return "🟨"
-  return "🟥"
+function tierOf({ points, answer }: Result) {
+  return tierFor(points, answer !== null)
+}
+
+function tile(result: Result) {
+  return TIER_TILES[tierOf(result)]
 }

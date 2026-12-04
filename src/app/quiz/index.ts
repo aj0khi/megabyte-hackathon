@@ -15,6 +15,7 @@ import {
   submitAnswer,
 } from "@/online/answers"
 
+import { loadMuted } from "../effects"
 import {
   promptOf,
   QUESTION_SECONDS,
@@ -51,6 +52,7 @@ export function createQuiz(): QuizEntity {
     streak: streak(history, day),
     playedToday: history[day] ?? null,
     playersToday: null,
+    isMuted: loadMuted(),
   }
 }
 
@@ -71,6 +73,10 @@ export const Quiz = {
 
   playersLoad(entity: QuizEntity, players: number) {
     entity.playersToday = players
+  },
+
+  muteToggle(entity: QuizEntity) {
+    entity.isMuted = !entity.isMuted
   },
 
   suggestionAccept(entity: QuizEntity, suggestion: string) {

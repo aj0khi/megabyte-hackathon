@@ -710,3 +710,218 @@ html {
 .colophon a:hover {
   color: var(--text);
 }
+
+/* ---------- sound toggle and streak flame ---------- */
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.flame {
+  width: 14px;
+  height: 14px;
+  filter: grayscale(1) brightness(0.6);
+}
+.streak.is-lit .flame {
+  filter: none;
+  animation: flicker 900ms steps(2) infinite;
+}
+@keyframes flicker {
+  50% {
+    transform: scaleY(0.88) translateY(1px);
+  }
+}
+.mute {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.mute .pixel {
+  width: 14px;
+  height: 14px;
+}
+.mute:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.mute[aria-pressed="true"] {
+  opacity: 0.6;
+}
+
+/* ---------- buttons: a light sweep across on hover ---------- */
+.cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    #ffffff70 50%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+}
+.cta:hover:not(:disabled)::after {
+  transform: translateX(110%);
+  transition: transform 650ms var(--ease-out);
+}
+
+/* ---------- intro: a slice of ground with bit drilling down ---------- */
+.strata {
+  position: relative;
+  margin: 0 0 2.5rem;
+  max-width: 34rem;
+  padding-top: 18px;
+}
+.strata-ground {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  opacity: 0.85;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+.strata-bit {
+  position: absolute;
+  top: 0;
+  left: 62%;
+  width: 22px;
+  height: 22px;
+  animation: drill 4.8s var(--ease-out) infinite;
+}
+@keyframes drill {
+  0%,
+  8% {
+    transform: translateY(0);
+  }
+  45%,
+  60% {
+    transform: translateY(calc(var(--strata-depth, 4.5rem)));
+  }
+  92%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* ---------- reveal: the thing you dug up ---------- */
+.dig {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  margin-bottom: 0.5rem;
+}
+.dig .points {
+  margin: 0;
+}
+.find {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font: 400 0.75rem/1 var(--mono);
+  color: var(--muted);
+  animation: unearth 700ms 900ms var(--ease-out) both;
+}
+.find .find-sprite {
+  width: clamp(3.5rem, 12vw, 5.5rem);
+  height: auto;
+}
+@keyframes unearth {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6) rotate(-12deg);
+  }
+}
+.tier-rare .find-sprite,
+.tier-legendary .find-sprite {
+  filter: drop-shadow(0 0 12px #ffb02e66);
+  animation: shimmer 2.4s 1.6s ease-in-out infinite;
+}
+.tier-legendary .find-sprite {
+  filter: drop-shadow(0 0 16px #b06cffaa);
+}
+.tier-legendary .points {
+  color: #c99aff;
+  text-shadow: 0 0 40px #b06cff66;
+}
+@keyframes shimmer {
+  50% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+/* chart bars arrive one after another, after the score has landed */
+.chart li {
+  animation: rise 500ms calc(400ms + var(--i, 0) * 70ms) var(--ease-out) both;
+}
+.chart .bar {
+  animation-delay: calc(500ms + var(--i, 0) * 70ms);
+}
+
+/* ---------- done: an inventory of today's finds ---------- */
+.inventory {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+.inventory li {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  animation: unearth 500ms calc(700ms + var(--i, 0) * 90ms) var(--ease-out) both;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.inventory li:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.inventory .find-sprite {
+  width: 2rem;
+  height: auto;
+}
+
+/* ---------- pixel confetti canvas ---------- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 50;
+}

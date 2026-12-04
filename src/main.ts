@@ -3,6 +3,7 @@ import "./pwa.ts"
 import { createStore } from "@inglorious/store"
 import { html, mount } from "@inglorious/web"
 
+import { watchEffects } from "./app/effects"
 import { createQuiz, Quiz } from "./app/quiz"
 
 const ONE_SECOND = 1000
@@ -12,6 +13,8 @@ const store = createStore({
   types: { Quiz },
   entities: { quiz: createQuiz() },
 })
+
+watchEffects(store)
 
 mount(
   store,

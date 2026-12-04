@@ -29,6 +29,7 @@ export interface QuizEntity {
   playedToday: number | null
   // null until Supabase answers (or when offline)
   playersToday: number | null
+  isMuted: boolean
 }
 
 export function promptOf(entity: QuizEntity) {
