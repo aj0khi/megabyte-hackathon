@@ -47,6 +47,13 @@ describe("lobby", () => {
     expect(match().problem.hint).toBeNull()
   })
 
+  test("every player gets their own mascot, and a freed one is reused", () => {
+    expect(match().players.map((p) => p.mascot)).toEqual([0, 1, 2])
+    send("playerLeave", { playerId: "b" })
+    send("playerJoin", { playerId: "d", name: "Dee" })
+    expect(match().players.map((p) => p.mascot)).toEqual([0, 2, 1])
+  })
+
   test("the host picks the language in the lobby", () => {
     send("setLanguage", { playerId: "b", language: "c" })
     expect(match().language).toBe("python")

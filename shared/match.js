@@ -7,6 +7,7 @@ import {
   BET_WINDOW_SECONDS,
   HINT_AFTER_PASSES,
   LANGUAGES,
+  MASCOTS,
   MAX_ASSIST_POINTS,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -75,6 +76,7 @@ export const Match = {
     match.players.push({
       id: playerId,
       name: cleanName,
+      mascot: freeMascot(match),
       lives: inLobby ? START_LIVES : 0,
       score: 0,
       solves: 0,
@@ -396,4 +398,11 @@ function shuffle(items) {
     ;[result[i], result[j]] = [result[j], result[i]]
   }
   return result
+}
+
+// Each player gets their own robot: the first one nobody in the room has yet.
+function freeMascot(match) {
+  const taken = new Set(match.players.map((p) => p.mascot))
+  for (let i = 0; i < MASCOTS; i++) if (!taken.has(i)) return i
+  return match.players.length % MASCOTS
 }

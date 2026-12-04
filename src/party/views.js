@@ -10,6 +10,26 @@ import {
 import * as net from "./net.js"
 
 const TOAST_MS = 3000
+const DRAWN_MASCOTS = 3 // bot-0..2.png; the other three are CSS recolors
+
+// A player's robot. `mood` adds an animation: idle, active, jump, out.
+function bot(player, mood = "") {
+  const n = player?.mascot ?? 0
+  return html`<img
+    class="bot bot-${n} ${mood}"
+    src="/mascots/bot-${n % DRAWN_MASCOTS}.png"
+    alt=""
+    draggable="false"
+  />`
+}
+
+// The same masthead as edge_case: the logo links home, the right side says where you are.
+function masthead(meta) {
+  return html`<header class="masthead">
+    <a class="logo" href="/">edge<span class="accent">_</span>case</a>
+    <span class="meta">${meta}</span>
+  </header>`
+}
 
 // What the spectators see while someone else holds the potato. A new word every
 // few seconds, the same on every screen (it's picked from the turn and the clock).
@@ -113,48 +133,61 @@ function renderHome(app, api) {
     api.notify("#app:setField", { field, value: e.target.value })
   const name = app.name.trim()
   return html`
-    <main class="home">
-      <a class="back-link" href="/">← edge_case (solo daily game)</a>
-      <h1 class="logo">Hot<span>Potato</span>.code</h1>
-      <p class="tagline">
-        A party game for people learning to code. Take turns solving tiny
-        Python, C or C++ puzzles while your friends watch. Run out of time, and
-        your code gets passed to the next player!
-      </p>
-      <label>
-        Your name
-        <input
-          maxlength="16"
-          .value=${app.name}
-          @input=${set("name")}
-          placeholder="Ada"
-        />
-      </label>
-      <button
-        class="primary"
-        ?disabled=${!name}
-        @click=${() => net.createRoom(name)}
-      >
-        Create a room
-      </button>
-      <div class="or">or join a friend's room</div>
-      <form
-        class="join"
-        @submit=${(e) => {
-          e.preventDefault()
-          if (name && app.joinCode) net.joinRoom(app.joinCode, name)
-        }}
-      >
-        <input
-          class="code-input"
-          maxlength="4"
-          .value=${app.joinCode}
-          @input=${set("joinCode")}
-          placeholder="CODE"
-        />
-        <button ?disabled=${!name || app.joinCode.length !== 4}>Join</button>
-      </form>
-      ${app.error ? html`<p class="error">${app.error}</p>` : nothing}
+    <main class="app">
+      ${masthead("party mode")}
+      <section class="screen home">
+        <p class="eyebrow">a party game for 2–6 programmers</p>
+        <h1>Hot potato,<br />but it's <code>code</code>.</h1>
+        <div class="bot-row">
+          ${[0, 1, 2].map((mascot) => bot({ mascot }, "idle"))}
+        </div>
+        <p class="lede">
+          Take turns finishing a tiny Python, C or C++ puzzle while everyone
+          watches. Run out of time and your half-written code goes to the next
+          player.
+        </p>
+        <label class="answer">
+          <span class="prompt-sign">name&gt;</span>
+          <input
+            maxlength="16"
+            .value=${app.name}
+            @input=${set("name")}
+            placeholder="ada"
+            autocomplete="off"
+          />
+        </label>
+        <div class="start">
+          <button
+            class="cta"
+            ?disabled=${!name}
+            @click=${() => net.createRoom(name)}
+          >
+            Create a room
+          </button>
+          <span class="note">or join a friend's room:</span>
+        </div>
+        <form
+          class="answer join"
+          @submit=${(e) => {
+            e.preventDefault()
+            if (name && app.joinCode) net.joinRoom(app.joinCode, name)
+          }}
+        >
+          <span class="prompt-sign">room&gt;</span>
+          <input
+            class="code-input"
+            maxlength="4"
+            .value=${app.joinCode}
+            @input=${set("joinCode")}
+            placeholder="ABCD"
+            autocomplete="off"
+          />
+          <button class="ghost" ?disabled=${!name || app.joinCode.length !== 4}>
+            Join
+          </button>
+        </form>
+        <p class="error">${app.error ?? ""}</p>
+      </section>
     </main>
   `
 }
@@ -170,18 +203,39 @@ function renderLobby(app, match) {
   const enough = match.players.length >= MIN_PLAYERS
   const link = `${location.origin}/party.html?room=${match.code}`
   return html`
-    <main class="lobby">
-      <p class="muted">Room code</p>
-      <div class="room-code">${match.code}</div>
-      <button class="link" @click=${() => navigator.clipboard?.writeText(link)}>
-        Copy invite link
-      </button>
-
-      <div class="language-picker">
-        <p class="muted">
-          ${isHost ? "Pick a language for this room" : "Language"}
+    <main class="app">
+      ${masthead(html`party · room ${match.code}`)}
+      <section class="screen lobby">
+        <p class="eyebrow">
+          <span>room code</span>
+          <button
+            class="link"
+            @click=${() => navigator.clipboard?.writeText(link)}
+          >
+            copy invite link
+          </button>
         </p>
-        <div class="language-options">
+        <h1 class="room-code">${match.code}</h1>
+
+        <ul class="crew">
+          ${match.players.map(
+            (p) =>
+              html`<li class=${p.id === app.playerId ? "me" : ""}>
+                ${bot(p, "idle")}
+                <span class="crew-name">${p.name}</span>
+                <span class="tag"
+                  >${p.id === match.hostId ? "host" : ""}${
+                    p.id === app.playerId ? " · you" : ""
+                  }</span
+                >
+              </li>`,
+          )}
+        </ul>
+
+        <p class="eyebrow">
+          <span>${isHost ? "pick a language" : "language"}</span>
+        </p>
+        <div class="seg">
           ${Object.entries(LANGUAGES).map(
             ([id, { label }]) =>
               html`<button
@@ -194,39 +248,33 @@ function renderLobby(app, match) {
               </button>`,
           )}
         </div>
-      </div>
 
-      <ul class="lobby-players">
-        ${match.players.map(
-          (p) =>
-            html`<li class=${p.id === app.playerId ? "me" : ""}>
-              ${p.id === match.hostId ? "👑 " : ""}${p.name}
-            </li>`,
-        )}
-      </ul>
-      ${
-        isHost
-          ? html`<button
-              class="primary"
-              ?disabled=${!enough}
-              @click=${() => net.event("startGame")}
-            >
-              ${
-                enough
-                  ? `Start game in ${LANGUAGES[match.language].label}`
-                  : `Waiting for ${MIN_PLAYERS - match.players.length} more player(s)`
-              }
-            </button>`
-          : html`<p class="muted">Waiting for the host to start…</p>`
-      }
-      ${renderRules()}
+        <div class="start">
+          ${
+            isHost
+              ? html`<button
+                  class="cta"
+                  ?disabled=${!enough}
+                  @click=${() => net.event("startGame")}
+                >
+                  ${
+                    enough
+                      ? `Start in ${LANGUAGES[match.language].label}`
+                      : `Waiting for ${MIN_PLAYERS - match.players.length} more`
+                  }
+                </button>`
+              : html`<span class="note">Waiting for the host to start…</span>`
+          }
+        </div>
+        ${renderRules()}
+      </section>
     </main>
   `
 }
 
 function renderRules() {
-  return html`<details class="rules" open>
-    <summary>How to play</summary>
+  return html`<details class="rules">
+    <summary>how to play</summary>
     <ol>
       <li>
         Everyone gets the same small puzzle. One player at a time has
@@ -242,7 +290,7 @@ function renderRules() {
       </li>
       <li>
         Out of time? You lose a ♥ and your code goes to the next player. They
-        can fix it or start over. A 💡 hint shows up after the first pass.
+        can fix it or start over. A hint shows up after the first pass.
       </li>
       <li>
         Watching? Bet whether they'll make it in the first ${BET_WINDOW_SECONDS}
@@ -263,26 +311,30 @@ function renderGame(app, match, api) {
 
   return html`
     <main class="game ${isMe ? "my-turn" : ""} ${urgent ? "urgent" : ""}">
-      <header class="topbar">
+      <header class="masthead topbar">
         <div class="round">
-          Round ${match.round} ·
-          <span class="chip">${LANGUAGES[match.language].label}</span>
+          <a class="logo" href="/">edge<span class="accent">_</span>case</a>
+          <span class="meta"
+            >round ${match.round} ·
+            ${LANGUAGES[match.language].label.toLowerCase()}</span
+          >
         </div>
         <div class="turn-label">
           ${
             isMe
-              ? html`<b>YOUR TURN!</b>`
+              ? html`<b>your turn.</b> <span class="meta">go go go</span>`
               : html`<b>${active?.name}</b> is
                   <span class="busy-word">${busyWord(match, app.now)}</span>…`
           }
         </div>
-        <div class="timer">
+        <div class="timer ${urgent ? "is-low" : ""}">
           ${match.phase === "playing" ? `${secondsLeft}s` : "—"}
         </div>
       </header>
-      <div class="timebar">
-        <div style="width: ${(msLeft / (TURN_SECONDS * 1000)) * 100}%"></div>
-      </div>
+      <div
+        class="timebar"
+        style="--progress: ${msLeft / (TURN_SECONDS * 1000)}"
+      ></div>
 
       ${renderPlayers(app, match)}
 
@@ -295,9 +347,9 @@ function renderGame(app, match, api) {
           )}
           ${
             problem.hint
-              ? html`<div class="hint">💡 <b>Hint:</b> ${problem.hint}</div>`
+              ? html`<div class="hint"><b>hint&gt;</b> ${problem.hint}</div>`
               : html`<p class="muted small">
-                  💡 A hint appears if the code gets passed on.
+                  A hint unlocks if the code gets passed on.
                 </p>`
           }
           ${renderCheatSheet(app, match, api)}
@@ -330,33 +382,38 @@ function renderGame(app, match, api) {
 }
 
 function renderPlayers(app, match) {
-  return html`<ul class="players">
+  return html`<ul class="seats">
     ${match.players.map((p) => {
+      const active = p.id === match.activeId
       const classes = [
-        p.id === match.activeId ? "active" : "",
+        active ? "active" : "",
         p.lives === 0 ? "out" : "",
         p.id === app.playerId ? "me" : "",
         p.connected ? "" : "offline",
       ].join(" ")
       const bet = match.bets[p.id]
+      const mood = active ? "active" : p.lives === 0 ? "out" : "idle"
       return html`<li class=${classes}>
-        <div class="pname">
-          ${p.name}${p.id === app.playerId ? " (you)" : ""}
+        ${bot(p, mood)}
+        <div>
+          <div class="pname">
+            ${p.name}${p.id === app.playerId ? html` <span>you</span>` : ""}
+          </div>
+          <div class="hearts">
+            ${
+              p.spectator
+                ? "watching"
+                : Array.from({ length: START_LIVES }, (_, i) =>
+                    i < p.lives ? "♥" : "♡",
+                  )
+            }
+          </div>
+          <div class="score">${p.score} pts</div>
         </div>
-        <div class="hearts">
-          ${
-            p.spectator
-              ? "👀"
-              : Array.from({ length: START_LIVES }, (_, i) =>
-                  i < p.lives ? "♥" : "♡",
-                )
-          }
-        </div>
-        <div class="score">${p.score} pts</div>
         ${
           bet === undefined
             ? nothing
-            : html`<div class="bet-chip">${bet ? "✅" : "❌"}</div>`
+            : html`<div class="bet-chip">${bet ? "bet ✓" : "bet ✗"}</div>`
         }
       </li>`
     })}
@@ -369,7 +426,7 @@ function renderExample(example, i, lastRun) {
   return html`<div class="example ${status}">
     <div class="example-title">
       Example ${i + 1}
-      ${result ? html`<span>${result.ok ? "✅ correct" : "❌ not yet"}</span>` : nothing}
+      ${result ? html`<span>${result.ok ? "✓ correct" : "✗ not yet"}</span>` : nothing}
     </div>
     <div class="io">
       <div>
@@ -421,7 +478,7 @@ function renderConsole(match, isMe) {
   let body
   if (match.running) {
     body = html`<span class="working"
-      >⏳
+      >$
       ${match.running === "run" ? "Running the examples" : "Checking all tests"}…</span
     >`
   } else if (!recent) {
@@ -445,7 +502,7 @@ function renderConsole(match, isMe) {
     const error = run.results.find((r) => r.error)?.error
     body = html`<span class=${run.passed === run.total ? "pass" : "fail"}>
         Examples: ${run.passed}/${run.total} correct
-        ${run.passed === run.total ? "Now press Submit! 🚀" : ""}
+        ${run.passed === run.total ? "Now press Submit." : ""}
       </span>
       ${error ? html`<pre class="error-text">${error}</pre>` : nothing}`
   }
@@ -456,20 +513,21 @@ function renderControls(match, api) {
   const busy = Boolean(match.running)
   return html`<div class="controls">
     <button
+      class="ghost"
       ?disabled=${busy}
       @click=${() => api.notify("#app:requestRun", "run")}
     >
       ▶ Try it
     </button>
     <button
-      class="primary"
+      class="cta"
       ?disabled=${busy}
       @click=${() => api.notify("#app:requestRun", "submit")}
     >
-      🚀 Submit
+      Submit
     </button>
     <button
-      class="danger"
+      class="ghost danger"
       ?disabled=${busy}
       @click=${() => api.notify("#app:wipe", match.problem.starterCode)}
       title="Throw away the code you were passed and start from the beginning"
@@ -506,14 +564,16 @@ function renderSpectator(app, match) {
           ? html`<span class="bets">
               <span class="muted">Bet (${betSecondsLeft}s):</span>
               <button
+                class="ghost"
                 @click=${() => net.event("placeBet", { willSolve: true })}
               >
-                ✅ They'll make it
+                They'll make it
               </button>
               <button
+                class="ghost"
                 @click=${() => net.event("placeBet", { willSolve: false })}
               >
-                ❌ They won't
+                They won't
               </button>
             </span>`
           : nothing
@@ -526,7 +586,7 @@ function renderToast(app, match) {
   if (event?.kind !== "timeout" || app.now - event.at > TOAST_MS) return nothing
   const name = (id) => match.players.find((p) => p.id === id)?.name
   return html`<div class="toast">
-    ⏰ Time's up for
+    Time's up for
     ${name(event.playerId)}${event.eliminated ? " (eliminated!)" : ""}. The code
     goes to <b>${name(event.nextId)}</b>.
   </div>`
@@ -534,16 +594,18 @@ function renderToast(app, match) {
 
 function renderRoundOver(app, match) {
   const event = match.lastEvent
-  const name = (id) => match.players.find((p) => p.id === id)?.name
+  const player = (id) => match.players.find((p) => p.id === id)
+  const name = (id) => player(id)?.name
   const nextIn = Math.max(0, Math.ceil((match.breakEndsAt - app.now) / 1000))
   return html`<div class="overlay">
-    <div class="card pop">
-      <h2>🎉 ${name(event.playerId)} solved it!</h2>
-      <p class="big">+${event.points}</p>
-      <p class="muted">${event.secondsLeft}s left on the clock</p>
+    <div class="card screen">
+      ${bot(player(event.playerId), "jump")}
+      <p class="eyebrow"><span>solved · ${event.secondsLeft}s left</span></p>
+      <h2>${name(event.playerId)} cracked it.</h2>
+      <p class="points">+${event.points}<span class="unit"> pts</span></p>
       ${
         event.assists.length
-          ? html`<p>
+          ? html`<p class="note">
               Teamwork bonus:
               ${event.assists
                 .map((a) => `${name(a.playerId)} +${a.points}`)
@@ -553,10 +615,12 @@ function renderRoundOver(app, match) {
       }
       ${
         event.betsWon.length
-          ? html`<p>Good bets: ${event.betsWon.map(name).join(", ")} (+25)</p>`
+          ? html`<p class="note">
+              Good bets: ${event.betsWon.map(name).join(", ")} (+25)
+            </p>`
           : nothing
       }
-      <p class="muted">Next puzzle in ${nextIn}…</p>
+      <p class="note">Next puzzle in ${nextIn}…</p>
     </div>
   </div>`
 }
@@ -564,24 +628,33 @@ function renderRoundOver(app, match) {
 function renderGameOver(app, match) {
   const ranked = [...match.players].sort((a, b) => b.score - a.score)
   const winner = match.players.find((p) => p.id === match.winnerId)
-  return html`<main class="lobby">
-    <h1 class="logo">🏆 ${winner?.name ?? "Nobody"} wins!</h1>
-    <ol class="leaderboard">
-      ${ranked.map(
-        (p) =>
-          html`<li class=${p.id === app.playerId ? "me" : ""}>
-            <span>${p.name}${p.id === match.winnerId ? " 🏆" : ""}</span>
-            <span class="muted">${p.solves} solved</span>
-            <b>${p.score}</b>
-          </li>`,
-      )}
-    </ol>
-    ${
-      match.hostId === app.playerId
-        ? html`<button class="primary" @click=${() => net.event("backToLobby")}>
-            Play again
-          </button>`
-        : html`<p class="muted">Waiting for the host…</p>`
-    }
+  return html`<main class="app">
+    ${masthead(html`party · room ${match.code}`)}
+    <section class="screen game-over">
+      <p class="eyebrow"><span>game over</span></p>
+      ${winner ? bot(winner, "jump big") : nothing}
+      <h1>${winner?.name ?? "Nobody"} wins.</h1>
+      <ol class="crew leaderboard">
+        ${ranked.map(
+          (p, i) =>
+            html`<li class=${p.id === app.playerId ? "me" : ""}>
+              <span class="rank">${i + 1}</span>
+              ${bot(p, p.id === match.winnerId ? "idle" : "")}
+              <span class="crew-name">${p.name}</span>
+              <span class="tag">${p.solves} solved</span>
+              <b class="crew-score">${p.score}</b>
+            </li>`,
+        )}
+      </ol>
+      <div class="start">
+        ${
+          match.hostId === app.playerId
+            ? html`<button class="cta" @click=${() => net.event("backToLobby")}>
+                Play again
+              </button>`
+            : html`<span class="note">Waiting for the host…</span>`
+        }
+      </div>
+    </section>
   </main>`
 }

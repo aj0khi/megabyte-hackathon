@@ -5,6 +5,7 @@ export const HINT_AFTER_PASSES = 1 // beginners: the hint appears after the firs
 export const START_LIVES = 3
 export const MIN_PLAYERS = 2 // spec says 3–6; 2 makes testing easier
 export const MAX_PLAYERS = 6
+export const MASCOTS = 6 // robots in public/mascots (3 drawings + 3 recolors)
 
 export const SOLVE_POINTS = 100
 export const POINTS_PER_SECOND_LEFT = 2
