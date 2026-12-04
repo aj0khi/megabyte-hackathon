@@ -1,5 +1,6 @@
 import browserConfig from "@inglorious/eslint-config/browser"
 import typescriptConfig from "@inglorious/eslint-config/typescript"
+import globals from "globals"
 
 export default [
   { ignores: ["dist/**"] },
@@ -10,5 +11,10 @@ export default [
       "no-magic-numbers": "off",
       "@typescript-eslint/no-magic-numbers": "off",
     },
+  },
+  {
+    files: ["server/**", "test/**"],
+    languageOptions: { globals: globals.node },
+    rules: { "no-console": "off" },
   },
 ]

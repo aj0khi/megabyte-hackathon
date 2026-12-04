@@ -75,6 +75,11 @@ function intro(entity: QuizEntity, notify: Notify) {
       </button>
       ${playersLine(entity.playersToday)}
     </div>
+    <p class="party-link">
+      Got friends around?
+      <a href="/party.html">Party mode: HotPotato.code →</a>
+      <span>pass-the-code coding game for 2–6 players</span>
+    </p>
   </section>`
 }
 
