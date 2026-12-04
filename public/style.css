@@ -463,3 +463,203 @@ code {
   margin-top: 0.25rem;
   font-size: 0.8125rem;
 }
+
+/* ---------- Pixel art ---------- */
+.pixel {
+  display: inline-block;
+  image-rendering: pixelated;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* bit, the mascot: a two-step idle hop, stepped so it moves like a sprite */
+.hero {
+  display: flex;
+  align-items: end;
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.hero .eyebrow {
+  margin: 0;
+}
+
+.mascot {
+  width: 2.75rem;
+  height: 2.75rem;
+  animation: bit-hop 1.2s steps(2) infinite;
+}
+
+@keyframes bit-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Intro: headline lines arrive one after another ---------- */
+h1 .line {
+  display: block;
+  animation: rise 700ms var(--ease-out) both;
+}
+
+h1 .line + .line {
+  animation-delay: 140ms;
+}
+
+.intro .lede {
+  animation: rise 700ms 260ms var(--ease-out) both;
+}
+
+.intro .start {
+  animation: rise 700ms 360ms var(--ease-out) both;
+}
+
+/* ---------- Question: the prompt types itself out ---------- */
+h2.typed {
+  animation: type-in calc(var(--chars) * 28ms) steps(var(--chars)) both;
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A wrong answer shakes the box, like a rejected login */
+.answer.is-wrong {
+  border-color: var(--danger);
+  animation: shake 320ms var(--ease-out);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.suggestion {
+  color: var(--muted);
+  animation: rise 200ms var(--ease-out) both;
+}
+
+.suggestion code {
+  color: var(--accent);
+}
+
+kbd {
+  font: 500 0.75rem/1 var(--mono);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0.125rem 0.375rem;
+  margin: 0 0.125rem;
+}
+
+/* ---------- Reveal: points count up (a typed CSS property, no JavaScript) ---------- */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count-up {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: count-up 1100ms var(--ease-out) both;
+}
+
+.count-up::before {
+  content: counter(n);
+}
+
+h2.count-up::before {
+  content: "+" counter(n);
+}
+
+@keyframes count-up {
+  from {
+    --n: 0;
+  }
+}
+
+.corrected {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+/* ---------- Depth gauge: icons and bit riding the probe ---------- */
+.layers li {
+  gap: 0.625rem;
+}
+
+.layer-icon {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.35;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.layers li.is-reached .layer-icon {
+  opacity: 1;
+}
+
+.probe-bit {
+  position: absolute;
+  right: 0.5rem;
+  top: -1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  animation: bit-hop 0.4s steps(2) 3;
+}
+
+/* ---------- Done: result tiles drop in one by one, then bit cheers ---------- */
+.grid {
+  display: flex;
+  align-items: end;
+  gap: 0.375rem;
+  font-size: 2rem;
+  line-height: 1;
+  margin: 0 0 2rem;
+}
+
+.tile {
+  display: inline-block;
+  animation: tile-drop 420ms var(--ease-out) both;
+  animation-delay: calc(400ms + var(--i) * 90ms);
+}
+
+@keyframes tile-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.8);
+  }
+}
+
+.mascot.is-cheering {
+  margin-left: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  animation: bit-cheer 0.5s steps(2) 6 900ms;
+}
+
+@keyframes bit-cheer {
+  50% {
+    transform: translateY(-10px);
+  }
+}

@@ -9,8 +9,9 @@ const sendCode = net.throttled(
 )
 
 export const App = {
-  connectionChange(app, { connected }) {
+  connectionChange(app, { connected, unreachable = false }) {
     app.connected = connected
+    app.unreachable = !connected && unreachable
   },
 
   setField(app, { field, value }) {
@@ -70,6 +71,7 @@ export function createApp() {
   return {
     type: "App",
     connected: false,
+    unreachable: false,
     name: localStorage.getItem("hp:name") ?? "",
     joinCode: params.get("room") ?? "",
     roomCode: null,

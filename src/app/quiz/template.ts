@@ -2,6 +2,8 @@ import type { Api } from "@inglorious/store"
 import { html } from "@inglorious/web"
 import { ref } from "@inglorious/web/directives/ref"
 
+import { BIT, LAYER_ICONS, pixelSprite } from "@/app/pixel"
+import { correctAnswer, matchAnswer } from "@/edge/answers"
 import { PROMPTS_PER_DAY } from "@/edge/daily"
 import { DEPTH_LAYERS, depthFraction, layerFor } from "@/edge/depth"
 
@@ -55,8 +57,14 @@ function screen(entity: QuizEntity, notify: Notify) {
 
 function intro(entity: QuizEntity, notify: Notify) {
   return html`<section class="screen intro">
-    <p class="eyebrow">a daily game for programmers</p>
-    <h1>Everyone says <code>404</code>.<br />Be the edge case.</h1>
+    <div class="hero">
+      ${pixelSprite(BIT, "mascot")}
+      <p class="eyebrow">a daily game for programmers</p>
+    </div>
+    <h1>
+      <span class="line">Everyone says <code>404</code>.</span>
+      <span class="line">Be the edge case.</span>
+    </h1>
     <p class="lede">
       ${PROMPTS_PER_DAY} prompts. ${QUESTION_SECONDS} seconds each. The fewer
       players who give your answer, the more points you score.
@@ -86,6 +94,10 @@ function intro(entity: QuizEntity, notify: Notify) {
 function question(entity: QuizEntity, notify: Notify) {
   const prompt = promptOf(entity)
   const progress = entity.timeLeft / QUESTION_SECONDS
+  // Only suggest once the player is close to exactly one answer, so the list never leaks.
+  const suggestion = matchAnswer(prompt, entity.typed)
+    ? null
+    : correctAnswer(prompt, entity.typed)
 
   return html`<section class="screen question">
     <p class="eyebrow">
@@ -95,9 +107,9 @@ function question(entity: QuizEntity, notify: Notify) {
       >
     </p>
     <div class="timebar" style="--progress: ${progress}"></div>
-    <h2>${prompt.text}</h2>
+    <h2 class="typed" style="--chars: ${prompt.text.length}">${prompt.text}</h2>
     <form
-      class="answer"
+      class="answer ${entity.error ? "is-wrong" : ""}"
       @submit=${(event: Event) => {
         event.preventDefault()
         notify("answerSubmit")
@@ -114,12 +126,27 @@ function question(entity: QuizEntity, notify: Notify) {
         ?disabled=${entity.isScoring}
         @input=${(event: Event) =>
           notify("typedChange", (event.target as HTMLInputElement).value)}
+        @keydown=${(event: KeyboardEvent) => {
+          if (event.key === "Tab" && suggestion) {
+            event.preventDefault()
+            notify("suggestionAccept", suggestion)
+          }
+        }}
       />
       <button class="cta" ?disabled=${entity.isScoring}>
         ${entity.isScoring ? "Scoring…" : "Submit"}
       </button>
     </form>
-    <p class="error" role="status">${entity.error ?? ""}</p>
+    <p class="error" role="status">
+      ${
+        suggestion
+          ? html`<span class="suggestion"
+              >autocorrect → <code>${suggestion}</code> <kbd>Tab</kbd> to fill,
+              <kbd>Enter</kbd> to send</span
+            >`
+          : (entity.error ?? "")
+      }
+    </p>
   </section>`
 }
 
@@ -131,7 +158,9 @@ function reveal(entity: QuizEntity, notify: Notify) {
     ${depthGauge(result.answer ? result.points : 0)}
     <div class="reveal-body">
       <p class="eyebrow">${promptOf(entity).text}</p>
-      <h2 class="points">+${result.points}</h2>
+      <h2 class="points count-up" style="--to: ${result.points}">
+        <span class="visually-hidden">+${result.points}</span>
+      </h2>
       <p class="verdict">${verdict(result)}</p>
       <ol class="chart" aria-label="Most common answers">
         ${withYours(result).map(
@@ -165,7 +194,11 @@ function done(entity: QuizEntity) {
       <p class="eyebrow">
         today's run · reached ${layerFor(averageDepth).name}
       </p>
-      <h2 class="points">${total}<span class="unit"> pts</span></h2>
+      <h2 class="points">
+        <span class="count-up" style="--to: ${total}"
+          ><span class="visually-hidden">${total}</span></span
+        ><span class="unit"> pts</span>
+      </h2>
       <p class="verdict">
         ${
           rarest?.answer
@@ -174,7 +207,15 @@ function done(entity: QuizEntity) {
             : "No valid answers today. Tomorrow's prompts are waiting."
         }
       </p>
-      <pre class="grid">${entity.results.map(tile).join("")}</pre>
+      <p class="grid" aria-label="Your run as tiles">
+        ${entity.results.map(
+          (result, index) =>
+            html`<span class="tile" style="--i: ${index}"
+              >${tile(result)}</span
+            >`,
+        )}
+        ${pixelSprite(BIT, "mascot is-cheering")}
+      </p>
       <button
         class="cta"
         @click=${(event: Event) => {
@@ -212,11 +253,13 @@ function depthGauge(points: number) {
             class=${index <= reachedIndex ? "is-reached" : ""}
             style="--i: ${index}"
           >
-            ${name}
+            ${pixelSprite(LAYER_ICONS[index], "layer-icon")} ${name}
           </li>`,
       )}
     </ol>
-    <div class="probe" aria-hidden="true"><span class="probe-head"></span></div>
+    <div class="probe" aria-hidden="true">
+      <span class="probe-head"></span>${pixelSprite(BIT, "probe-bit")}
+    </div>
   </figure>`
 }
 
@@ -243,8 +286,13 @@ function verdict(result: Result) {
         : result.points >= UNCOMMON
           ? "Uncommon."
           : "Everyone thought of that one."
-  return html`<code>${result.answer}</code>: ${percent(result.share)} of
-    players. ${label}`
+  const corrected = result.wasCorrected
+    ? html`<span class="corrected"
+        >(autocorrected from <s>${result.typed}</s>)</span
+      >`
+    : ""
+  return html`<code>${result.answer}</code> ${corrected}:
+    ${percent(result.share)} of players. ${label}`
 }
 
 // Your answer always appears in the chart, even when it's far from the top five.

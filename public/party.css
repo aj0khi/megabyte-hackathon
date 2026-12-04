@@ -88,6 +88,23 @@ pre {
   text-align: center;
 }
 
+/* In the page flow rather than fixed, so it pushes the form down instead of covering it */
+.banner-offline {
+  position: relative;
+  padding: 0.9rem 1.25rem;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.banner-offline strong {
+  display: block;
+}
+
+.banner-offline a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* ---------- Mascots ---------- */
 
 .bot {

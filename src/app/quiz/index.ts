@@ -1,6 +1,6 @@
 import type { Api } from "@inglorious/store"
 
-import { matchAnswer } from "@/edge/answers"
+import { correctAnswer, matchAnswer } from "@/edge/answers"
 import { dailyPrompts, dayNumber, PROMPTS_PER_DAY } from "@/edge/daily"
 import { PROMPTS } from "@/edge/prompts"
 import {
@@ -73,6 +73,11 @@ export const Quiz = {
     entity.playersToday = players
   },
 
+  suggestionAccept(entity: QuizEntity, suggestion: string) {
+    entity.typed = suggestion
+    entity.error = null
+  },
+
   typedChange(entity: QuizEntity, typed: string) {
     entity.typed = typed
     entity.error = null
@@ -90,7 +95,8 @@ export const Quiz = {
 
     const prompt = promptOf(entity)
     const { typed, day, timeLeft } = entity
-    const answer = matchAnswer(prompt, typed)
+    // Typos close to exactly one valid answer count as that answer.
+    const answer = correctAnswer(prompt, typed)
 
     // A wrong answer with time left is a nudge, not a lost round.
     if (!answer && typed.trim() && timeLeft > 0) {
@@ -118,6 +124,9 @@ export const Quiz = {
       promptId: payload.promptId,
       typed: payload.typed,
       answer: payload.answer,
+      wasCorrected:
+        payload.answer !== null &&
+        matchAnswer(prompt, payload.typed) !== payload.answer,
       share,
       points: payload.answer ? rarityPoints(share) : 0,
       top: topAnswers(counts),

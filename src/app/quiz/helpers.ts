@@ -6,6 +6,8 @@ export interface Result {
   promptId: string
   typed: string
   answer: string | null
+  // true when a typo was autocorrected to `answer`
+  wasCorrected: boolean
   points: number
   share: number
   top: { answer: string; share: number }[]

@@ -1,8 +1,12 @@
 // A thin WebSocket client. Server messages become store events; UI code calls
 // `create`, `join` and `event` to talk to the server.
 const RECONNECT_MS = 1000
+const MAX_RECONNECT_MS = 10_000
+// After this many failed tries without ever connecting, tell the player why.
+const ATTEMPTS_BEFORE_GIVING_UP = 3
 
 let ws = null
+let failedAttempts = 0
 let store = null
 let lastJoin = null
 
@@ -11,11 +15,20 @@ export function connect(appStore) {
   open()
 }
 
-function open() {
+// A static host (like the Hostinger deploy) has no game server, so the WebSocket can
+// point elsewhere: VITE_PARTY_WS_URL, e.g. a tunnel to the laptop running `pnpm start`.
+function serverUrl() {
+  const configured = import.meta.env?.VITE_PARTY_WS_URL
+  if (configured) return configured
   const protocol = location.protocol === "https:" ? "wss" : "ws"
-  ws = new WebSocket(`${protocol}://${location.host}/ws`)
+  return `${protocol}://${location.host}/ws`
+}
+
+function open() {
+  ws = new WebSocket(serverUrl())
 
   ws.onopen = () => {
+    failedAttempts = 0
     store.notify("connectionChange", { connected: true })
     if (lastJoin) ws.send(JSON.stringify(lastJoin))
   }
@@ -41,8 +54,13 @@ function open() {
   }
 
   ws.onclose = () => {
-    store.notify("connectionChange", { connected: false })
-    setTimeout(open, RECONNECT_MS)
+    failedAttempts++
+    store.notify("connectionChange", {
+      connected: false,
+      unreachable: failedAttempts >= ATTEMPTS_BEFORE_GIVING_UP,
+    })
+    // Back off so a missing server isn't hammered forever.
+    setTimeout(open, Math.min(RECONNECT_MS * failedAttempts, MAX_RECONNECT_MS))
   }
 }
 
