@@ -8,6 +8,7 @@ import {
 import { HEIGHT, MARGIN, ROUND_SECONDS, WIDTH } from "./constants"
 import Coin, { createCoin } from "./types/coin.its"
 import Game from "./types/game.its"
+import Ghost from "./types/ghost.its"
 import Player from "./types/player.its"
 import Score from "./types/score.its"
 
@@ -15,6 +16,7 @@ export default {
   types: {
     ...controlTypes(),
     Game,
+    Ghost,
     Player,
     Coin,
     Score,
@@ -46,6 +48,16 @@ export default {
       backgroundColor: "#1d1f33",
       state: "play",
       timeLeft: ROUND_SECONDS,
+    },
+
+    ghost: {
+      type: "Ghost",
+      position: v(WIDTH / 2, 0, HEIGHT / 2),
+      radius: 16,
+      color: "rgba(255, 255, 255, 0.5)",
+      backgroundColor: "rgba(79, 195, 247, 0.3)",
+      recording: [],
+      elapsedMs: 0,
     },
 
     player: {
