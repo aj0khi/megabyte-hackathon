@@ -31,11 +31,12 @@ export default defineConfig({
         preset: "minimal-2023",
       },
       manifest: {
-        name: "Megabyte",
-        short_name: "Megabyte",
-        description: "An Inglorious Engine game.",
-        theme_color: "#1d1f33",
-        background_color: "#1d1f33",
+        name: "edge_case",
+        short_name: "edge_case",
+        description:
+          "A daily game for programmers: give the answer nobody else thinks of.",
+        theme_color: "#0f0f0d",
+        background_color: "#0f0f0d",
         display: "fullscreen",
         start_url: "/",
       },

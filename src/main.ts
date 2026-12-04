@@ -1,11 +1,22 @@
 import "./pwa.ts"
 
-import { Engine } from "@inglorious/engine/core/engine.js"
-import { createRenderer } from "@inglorious/renderer-2d/index.js"
+import { createStore } from "@inglorious/store"
+import { html, mount } from "@inglorious/web"
 
-import game from "./game.its"
+import { createQuiz, Quiz } from "./app/quiz"
 
-const canvas = document.querySelector<HTMLCanvasElement>("#canvas")!
-const engine = new Engine(createRenderer(canvas), game)
-await engine.init()
-engine.start()
+const ONE_SECOND = 1000
+
+const store = createStore({
+  types: { Quiz },
+  entities: { quiz: createQuiz() },
+})
+
+mount(
+  store,
+  (api) => html`${api.render("quiz")}`,
+  document.getElementById("root")!,
+)
+
+// The countdown lives outside the store; the quiz decides what a tick means.
+setInterval(() => store.notify("#quiz:tick"), ONE_SECOND)

@@ -24,6 +24,7 @@
     "@inglorious/renderer-2d": "^22.3.0",
     "@inglorious/store": "^12.9.6",
     "@inglorious/utils": "^5.10.0",
+    "@inglorious/web": "^6.33.0",
     "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {

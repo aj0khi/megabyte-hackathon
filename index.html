@@ -3,13 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/logo.png" />
+    <meta
+      name="description"
+      content="A daily game for programmers: give the answer nobody else thinks of."
+    />
+    <meta name="theme-color" content="#0f0f0d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap"
+    />
     <link rel="stylesheet" href="/style.css" />
-    <title>Megabyte</title>
+    <title>edge_case · a daily game for programmers</title>
   </head>
 
   <body>
-    <canvas id="canvas" width="800" height="600"></canvas>
-    <script type="module" src="./src/main.js"></script>
+    <div id="root"></div>
+    <noscript>edge_case needs JavaScript to run.</noscript>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
