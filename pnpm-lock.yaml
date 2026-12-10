@@ -188,11 +188,11 @@ importers:
         specifier: ^6.44.2
         version: 6.44.2
       '@inglorious/store':
-        specifier: ^12.9.6
-        version: 12.9.6(@inglorious/utils@5.10.0)
+        specifier: ^12.11.0
+        version: 12.11.0(@inglorious/utils@5.14.1)
       '@inglorious/web':
-        specifier: ^6.33.0
-        version: 6.33.0(@inglorious/store@12.9.6(@inglorious/utils@5.10.0))
+        specifier: ^6.34.1
+        version: 6.34.1(@inglorious/store@12.11.0(@inglorious/utils@5.14.1))
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0
@@ -1056,21 +1056,21 @@ packages:
       eslint-plugin-tailwindcss:
         optional: true
 
-  '@inglorious/store@12.9.6':
-    resolution: {integrity: sha512-VfD14t9dAe+tqSWCQd7UFR2ydC/1JizUOzE0i5ztq9RGcCwyJFNvZlTbExTAvpdMgGLMWd6oVJFzd3FndgKOBQ==}
+  '@inglorious/store@12.11.0':
+    resolution: {integrity: sha512-4TdJbWWD+5qQ1RReAZNTD3uK4KqtZRsFQbdsAgT3IV4BeA7oxb47mEJzCdE2R/fcgeGGYRbqo2FZgWL573xMCQ==}
     engines: {node: '>= 26'}
     peerDependencies:
-      '@inglorious/utils': ^5.7.0
+      '@inglorious/utils': ^5.13.0
 
-  '@inglorious/utils@5.10.0':
-    resolution: {integrity: sha512-nroxt9fXseWICkl6EzXMZRhwnUmQ9HX2smIBSTx60RZ5EE5tnQXh+gAJc0mxB92ODJkYlrzf5VvLs2QXF8Th3Q==}
+  '@inglorious/utils@5.14.1':
+    resolution: {integrity: sha512-0pjZWGr3hRst6E444ep06TE4BKj2LffYVugTdbc9F+xgHYJRlElKNYuLgfG/I1tDE4hH/z0l0+PRFzka6Ikx+g==}
     engines: {node: '>= 26'}
 
-  '@inglorious/web@6.33.0':
-    resolution: {integrity: sha512-vDG77usoUD8exNFV/HUWP4GQSoINSNbugyqNNlXx1/kVkbZ4shJkqkBB2yb9oHoyfg4EDIBVQXY36RCOnbFXqQ==}
+  '@inglorious/web@6.34.1':
+    resolution: {integrity: sha512-lVMMFptZL5l0D3HKIhBq25xW7XZrzVvBmmP9zGJmDSizCZiuhFsW7P8my1zwAQd/k53kiEgqh3BcfSXAqa0zlA==}
     engines: {node: '>= 26'}
     peerDependencies:
-      '@inglorious/store': ^12.9.6
+      '@inglorious/store': ^12.11.0
 
   '@isaacs/cliui@9.0.0':
     resolution: {integrity: sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==}
@@ -4093,17 +4093,17 @@ snapshots:
       '@typescript-eslint/eslint-plugin': 8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)
       '@typescript-eslint/parser': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)
 
-  '@inglorious/store@12.9.6(@inglorious/utils@5.10.0)':
+  '@inglorious/store@12.11.0(@inglorious/utils@5.14.1)':
     dependencies:
-      '@inglorious/utils': 5.10.0
+      '@inglorious/utils': 5.14.1
       mutative: 2.0.2
 
-  '@inglorious/utils@5.10.0': {}
+  '@inglorious/utils@5.14.1': {}
 
-  '@inglorious/web@6.33.0(@inglorious/store@12.9.6(@inglorious/utils@5.10.0))':
+  '@inglorious/web@6.34.1(@inglorious/store@12.11.0(@inglorious/utils@5.14.1))':
     dependencies:
-      '@inglorious/store': 12.9.6(@inglorious/utils@5.10.0)
-      '@inglorious/utils': 5.10.0
+      '@inglorious/store': 12.11.0(@inglorious/utils@5.14.1)
+      '@inglorious/utils': 5.14.1
       '@lit-labs/ssr-client': 1.1.8
       lit-html: 3.3.3
 
